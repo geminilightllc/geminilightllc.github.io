@@ -49,6 +49,9 @@
   .thumb--book img{object-fit:contain}
   .thumb--wallpaper{aspect-ratio:9/16}
   .thumb--wallpaper img{object-fit:contain}
+  .featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:680px}
+  .featured-grid .thumb{aspect-ratio:3/4;background:#201913}
+  .featured-grid .thumb img{object-fit:contain}
   .card-body{display:grid;gap:6px;padding:18px}
   .card-title{font-weight:750;font-size:1.05rem;line-height:1.3}
   .price{color:var(--gold);font-weight:800}
@@ -59,7 +62,7 @@
   .soon p{margin:0;color:var(--muted)}
   .badge{display:inline-block;margin-bottom:14px;padding:4px 10px;border-radius:999px;background:rgba(55,201,120,.16);color:#8ff0b3;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
   footer{padding:36px 0 48px;color:var(--muted);border-top:1px solid rgba(255,255,255,.08);margin-top:20px;font-size:.95rem}
-  @media (max-width:640px){.wrap{width:calc(100% - 32px)}.hero{padding-top:34px}.section-head{display:block}.section-head p{margin-top:8px}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.card-body{padding:14px}}
+  @media (max-width:640px){.wrap{width:calc(100% - 32px)}.hero{padding-top:34px}.section-head{display:block}.section-head p{margin-top:8px}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.featured-grid{gap:14px}.featured-grid .card-title{font-size:.98rem}.card-body{padding:14px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -78,12 +81,18 @@
       <img class="hero-img" src="max-cart.webp?v=3" alt="Max pushing his branded merch cart down the street, ringing a bell">
     </div>
 
-    <section aria-labelledby="wallpaper-heading">
+    <section aria-labelledby="featured-heading">
       <div class="section-head">
-        <h2 id="wallpaper-heading">Free Wallpapers</h2>
-        <p>6 Max adventure &amp; R&amp;R phone wallpapers — beach recliner with a drink, river rafting, surfing, skydiving, Everest and Mountain Retreat. Two sizes for iPhone and Android. No payment, no email — just download.</p>
+        <h2 id="featured-heading">Coloring Book &amp; Free Wallpapers</h2>
+        <p>Now live on Amazon — 30 coloring adventures with Max, ages 4–8. Plus 6 free Max adventure &amp; R&amp;R phone wallpapers (iPhone and Android sizes) — no payment, no email, just download.</p>
       </div>
-      <div class="grid">
+      <div class="featured-grid">
+        <article class="card">
+          <a class="card-link" href="https://www.amazon.com/dp/B0HWDDY3MW" target="_blank" rel="noopener" aria-label="Buy Live Life Max&#x27;d Out! coloring book on Amazon">
+            <span class="thumb thumb--book"><img src="coloring-book-cover.jpg" alt="Live Life Max&#x27;d Out! A Max the Dog Coloring Adventure cover" loading="lazy" width="696" height="900"></span>
+            <span class="card-body"><span class="badge">Now live</span><span class="card-title">Live Life Max&rsquo;d Out! Coloring Book</span><span class="price">$9.99</span><span class="cta">Buy on Amazon <span aria-hidden="true">→</span></span></span>
+          </a>
+        </article>
         <article class="card">
           <a class="card-link" href="max-wallpaper-pack.zip" download aria-label="Download free Max wallpaper pack zip">
             <span class="thumb thumb--wallpaper"><img src="wallpaper-pack-preview.jpg" alt="Max beach recliner wallpaper preview — Max in sunglasses with a tropical drink" loading="lazy" width="540" height="960"></span>
@@ -186,20 +195,6 @@
       </div>
     </section>
 
-    <section aria-labelledby="book-heading">
-      <div class="section-head">
-        <h2 id="book-heading">Coloring Book</h2>
-        <p>Now live on Amazon — 30 coloring adventures with Max, ages 4–8.</p>
-      </div>
-      <div class="grid">
-        <article class="card">
-          <a class="card-link" href="https://www.amazon.com/dp/B0HWDDY3MW" target="_blank" rel="noopener" aria-label="Buy Live Life Max&#x27;d Out! coloring book on Amazon">
-            <span class="thumb thumb--book"><img src="coloring-book-cover.jpg" alt="Live Life Max&#x27;d Out! A Max the Dog Coloring Adventure cover" loading="lazy" width="696" height="900"></span>
-            <span class="card-body"><span class="badge">Now live</span><span class="card-title">Live Life Max&rsquo;d Out! Coloring Book</span><span class="price">$9.99</span><span class="cta">Buy on Amazon <span aria-hidden="true">→</span></span></span>
-          </a>
-        </article>
-      </div>
-    </section>
 
   </main>
   <footer>
