@@ -47,6 +47,8 @@
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .thumb--book{aspect-ratio:696/900}
   .thumb--book img{object-fit:contain}
+  .thumb--wallpaper{aspect-ratio:9/16}
+  .thumb--wallpaper img{object-fit:contain}
   .card-body{display:grid;gap:6px;padding:18px}
   .card-title{font-weight:750;font-size:1.05rem;line-height:1.3}
   .price{color:var(--gold);font-weight:800}
@@ -75,6 +77,21 @@
       <p class="lede">Official Max merch, made to order — tees, hoodies, mugs and more from everyone&rsquo;s favorite white Labrador life coach.</p>
       <img class="hero-img" src="max-cart.webp?v=3" alt="Max pushing his branded merch cart down the street, ringing a bell">
     </div>
+
+    <section aria-labelledby="wallpaper-heading">
+      <div class="section-head">
+        <h2 id="wallpaper-heading">Free Wallpapers</h2>
+        <p>6 Max phone wallpapers — sunset Max, merch cart, hard-hat Max, Mountain Retreat, beach house and coloring-book cover. Two sizes for iPhone and Android. No payment, no email — just download.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a class="card-link" href="max-wallpaper-pack.zip" download aria-label="Download free Max wallpaper pack zip">
+            <span class="thumb thumb--wallpaper"><img src="wallpaper-pack-preview.jpg" alt="Max sunset wallpaper preview — Max in sunglasses, Live life MAX&#x27;d out!" loading="lazy" width="540" height="960"></span>
+            <span class="card-body"><span class="badge">Free download</span><span class="card-title">Max Wallpaper Pack</span><span class="price">Free</span><span class="cta">Download zip (5.7 MB) <span aria-hidden="true">↓</span></span></span>
+          </a>
+        </article>
+      </div>
+    </section>
 
     <section id="merch" aria-labelledby="merch-heading">
       <div class="section-head">
@@ -184,19 +201,9 @@
       </div>
     </section>
 
-    <section aria-labelledby="digital-heading">
-      <div class="section-head"><h2 id="digital-heading">Digital</h2></div>
-      <div class="soon-grid">
-        <article class="soon">
-          <span class="badge">Coming soon</span>
-          <h3>Digital Downloads</h3>
-          <p>Wallpapers, printables and other digital goodies are in the works. Check back soon.</p>
-        </article>
-      </div>
-    </section>
   </main>
   <footer>
-    <p>Checkout, production and shipping are fulfilled by our partners (Printify for merch; Amazon for the coloring book; Gumroad for upcoming releases). Product availability, final pricing, taxes and shipping are confirmed at checkout.</p>
+    <p>Checkout, production and shipping are fulfilled by our partners (Printify for merch; Amazon for the coloring book; wallpaper pack is a free direct download). Product availability, final pricing, taxes and shipping are confirmed at checkout.</p>
     <p>© Gemini Light LLC · Max Life Coach</p>
   </footer>
 </div>
