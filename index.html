@@ -15,6 +15,27 @@
   // through restoration. A load/pageshow backstop lives in the first
   // script block below for webviews that ignore this setting.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  /* RELOAD = START OVER (John, Dec 18): tapping a nav link leaves a
+     #hash in the URL (e.g. #reach), and the backstop below used to
+     honour any hash — so refreshing on iPhone landed back at Reach
+     instead of the top. A reload is not a deep link: strip the hash
+     before anything can jump to it and flag force-top. A fresh
+     navigation carrying a hash (shared link) still deep-links. */
+  window.__glForceTop = false;
+  try {
+    var navEntry = (window.performance && performance.getEntriesByType)
+      ? performance.getEntriesByType('navigation')[0] : null;
+    var isReload = navEntry ? navEntry.type === 'reload'
+      : (window.performance && performance.navigation
+         && performance.navigation.type === 1);
+    if (isReload) {
+      window.__glForceTop = true;
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      window.scrollTo(0, 0);
+    }
+  } catch (e) { /* older browser: manual restoration still applies */ }
   /* FIRST-LOAD READINESS GATE — the reveal must not outrun the graphics.
      On a cold cache the old page painted the desk/caption/scroll-hint and
      let the visitor start scrolling while the desk photo, Earth plate and
@@ -31,7 +52,7 @@
   (function () {
     try {
       var hash = window.location.hash;
-      var deep = hash && hash !== '#top' && hash !== '#fly';
+      var deep = !window.__glForceTop && hash && hash !== '#top' && hash !== '#fly';
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!deep && !reduced) {
         document.documentElement.classList.add('fly-booting');
@@ -618,18 +639,18 @@
   .series-card[hidden]{display:none}
 
   /* Recent posts */
-  .posts{margin-top:44px}
-  .posts h4{font-family:"Bricolage Grotesque",sans-serif; font-size:22px; margin:0 0 16px}
+  .posts{margin-top:32px}
+  .posts h4{font-family:"Bricolage Grotesque",sans-serif; font-size:20px; margin:0 0 8px}
   .post-row{
-    display:flex; align-items:center; gap:16px; padding:16px 4px;
+    display:flex; align-items:baseline; gap:12px; padding:7px 4px; line-height:1.35;
     border-top:1px solid var(--line); text-decoration:none;
   }
   .post-row:last-child{border-bottom:1px solid var(--line)}
   .post-row:hover .post-title{color:var(--amber)}
-  .post-date{font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); flex:0 0 86px}
-  .post-title{font-weight:800; font-size:16.5px; transition:color .15s}
-  .post-desc{color:var(--muted); font-size:14.5px}
-  .post-arrow{margin-left:auto; font-size:20px; color:var(--amber); flex:0 0 auto}
+  .post-date{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--muted); flex:0 0 64px}
+  .post-title{font-weight:800; font-size:15.5px; transition:color .15s}
+  .post-desc{color:var(--muted); font-size:13.5px}
+  .post-arrow{margin-left:auto; font-size:16px; color:var(--amber); flex:0 0 auto}
 
   /* Process */
   .process{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
@@ -660,29 +681,6 @@
   .faq-a{display:none; padding:0 4px 22px; color:var(--muted); max-width:64ch}
   .faq-item.open .faq-a{display:block}
 
-  /* November Madness — contest banner: deep green + gold, matching the
-     contest branding. Solid in both colour schemes (like the contact
-     band), so it reads as a deliberate interlude between sections. */
-  section.block.madness{background:#0B3B2F; color:#eef7f1}
-  .madness-in{max-width:760px; margin:0 auto; text-align:center}
-  .madness-kicker{
-    display:flex; align-items:center; justify-content:center; gap:12px;
-    font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600;
-    letter-spacing:.14em; text-transform:uppercase; color:#D2A93D; margin:0 0 14px;
-  }
-  .madness-kicker::before, .madness-kicker::after{content:""; width:28px; height:1.5px; background:#D2A93D; opacity:.7; flex:0 0 auto}
-  .madness h2{font-size:clamp(32px,4.6vw,48px); font-weight:800; color:#fff}
-  .madness-tagline{
-    font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(20px,2.8vw,26px); font-weight:700;
-    color:#D2A93D; margin:14px 0 0; line-height:1.25;
-  }
-  .madness-desc{color:#cfe5d8; font-size:17.5px; max-width:62ch; margin:16px auto 30px}
-  .btn-gold{background:#D2A93D; color:#0B3B2F}
-  .btn-gold:hover{background:#b8922e; box-shadow:0 10px 30px rgba(210,169,61,.4)}
-  .madness-dates{
-    font-family:"IBM Plex Mono",monospace; font-size:13px; letter-spacing:.04em;
-    color:#a9cbb8; margin:20px 0 0; line-height:1.6;
-  }
 
   /* Contact / footer */
   .contact-band{background:var(--green); color:#eef7f1; border-radius:22px; padding:48px}
@@ -1275,22 +1273,24 @@
           <figure><img src="assets/service-cinema.jpg" width="1024" height="576" decoding="async" alt="A cinema camera on a tripod aimed at a lit studio set during a production" loading="lazy" /></figure>
         </article>
 
-        <article class="svc-row text-only">
+        <article class="svc-row">
           <span class="svc-num">04</span>
           <div>
             <h3>Audience building</h3>
             <p>Publishing is a discipline, not a hope. We schedule ahead, watch what the numbers actually say once they settle, and let each release teach the next one — growing owned channels into audiences with real value.</p>
             <div class="tags"><span class="tag">Publishing cadence</span><span class="tag">Scheduling</span><span class="tag">Performance review</span><span class="tag">Channel growth</span></div>
           </div>
+          <figure><img src="assets/service-audience.jpg" width="1200" height="675" decoding="async" alt="A creator's desk with a phone on a tripod, a content calendar, and a laptop showing a rising audience-growth chart" loading="lazy" /></figure>
         </article>
 
-        <article class="svc-row text-only">
+        <article class="svc-row">
           <span class="svc-num">05</span>
           <div>
             <h3>UGC &amp; brand content</h3>
             <p>Creator-style content for brands — featuring your product, not just ours. We script, produce, and deliver genuine, relatable videos that feel like they come from a real person, not an ad: the kind of content brands run on TikTok, Instagram, and Amazon, made with the same craft as our own channels.</p>
             <div class="tags"><span class="tag">UGC videos</span><span class="tag">Product features</span><span class="tag">TikTok &amp; Reels</span><span class="tag">Amazon content</span></div>
           </div>
+          <figure><img src="assets/service-ugc.jpg" width="1200" height="675" decoding="async" alt="A hand holding an unbranded product jar up to a phone on a tripod, filming creator-style brand content at home" loading="lazy" /></figure>
         </article>
       </div>
     </div>
@@ -1360,13 +1360,13 @@
           </div>
           <div class="series-thumb"><img src="card-adrenaline.jpg" width="720" height="960" decoding="async" alt="Max wearing skydiving goggles at the open door of an airplane, clouds below" loading="lazy"></div>
         </article>
-        <article class="series-card" data-cadence="monthly" onclick="window.open('https://www.instagram.com/reel/Dgfim8PM-l0/','_blank')" style="cursor:pointer" title="Watch Episode 1 on Instagram">
+        <article class="series-card" data-cadence="monthly" onclick="window.open('https://www.instagram.com/max.lifecoach_dog/','_blank')" style="cursor:pointer" title="Watch Max Renovates on Instagram">
           <div class="series-copy">
-            <div class="meta"><span class="cadence">Monthly · Series</span><span class="status">Episode 1 live</span></div>
+            <div class="meta"><span class="cadence">Monthly · Series</span><span class="status">Episode 2 live</span></div>
             <h4>Max Renovates</h4>
-            <p>Max buys a storm-ruined beach house and rebuilds it as general contractor, with his crew Bruno and Rex. The thesis of the series: you always rebuild to be better than the original.</p>
+            <p>Max and his crew Bruno and Rex rebuild a forgotten cliffside cabin into a mountain retreat. The thesis of the series: you always rebuild to be better than the original.</p>
           </div>
-          <div class="series-thumb"><img src="card-renovates.jpg" width="720" height="960" decoding="async" alt="Max and his crew Bruno and Rex above before-and-after views of the beach house renovation" loading="lazy"></div>
+          <div class="series-thumb"><img src="card-renovates-ep2.jpg" width="720" height="960" decoding="async" alt="Max and his crew Bruno and Rex above before-and-after views of the Mountain Retreat renovation" loading="lazy"></div>
         </article>
         <article class="series-card" data-cadence="special" onclick="window.open(\'https://www.instagram.com/max.lifecoach_dog/\',\'_blank\')" style="cursor:pointer">
           <div class="series-copy">
@@ -1380,49 +1380,16 @@
 
       <div class="posts">
         <h4>Recent posts</h4>
-        <a class="post-row" href="https://www.instagram.com/reel/Dgfim8PM-l0/" target="_blank" rel="noopener">
-          <span class="post-date">Dec 3</span>
-          <span><span class="post-title">Max Renovates Ep. 1 — The Beach House</span><br /><span class="post-desc">Max buys a storm-ruined beach house and rebuilds it better than the original.</span></span>
-          <span class="post-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="post-row" href="https://www.instagram.com/reel/DfzoOsABSs3/" target="_blank" rel="noopener">
-          <span class="post-date">Nov 16</span>
-          <span><span class="post-title">Every Hook in the Book</span><br /><span class="post-desc">Max admits his hooks need work — then tries five of them in one reel.</span></span>
-          <span class="post-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="post-row" href="https://www.instagram.com/reel/DfsVPryhaQU/" target="_blank" rel="noopener">
-          <span class="post-date">Nov 13</span>
-          <span><span class="post-title">The Walk Reel</span><br /><span class="post-desc">A walk, a dance break, and a reminder that the fun should start in the first three seconds.</span></span>
-          <span class="post-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="post-row" href="https://www.instagram.com/reel/Dfl59RWgyNq/" target="_blank" rel="noopener">
-          <span class="post-date">Nov 10</span>
-          <span><span class="post-title">Adrenaline Max Ep. 2 — Putting Out Fires</span><br /><span class="post-desc">Firefighter Max, mid-chaos, with calm advice for anyone whose life feels ablaze.</span></span>
-          <span class="post-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="post-row" href="https://www.instagram.com/p/DfjVGQ0jJt5/" target="_blank" rel="noopener">
-          <span class="post-date">Nov 9</span>
-          <span><span class="post-title">1,000 Followers — Everest</span><br /><span class="post-desc">The milestone post: Max celebrates the channel's first thousand at Everest base camp.</span></span>
-          <span class="post-arrow" aria-hidden="true">→</span>
-        </a>
+        <a class="post-row" href="https://www.instagram.com/max.lifecoach_dog/" target="_blank" rel="noopener"><span class="post-date">Dec 18</span><span><span class="post-title">Cooper Wins — Surf Cat vs. Snow Saucer</span> <span class="post-desc">December contest winner Cooper surfs around the doghouse; Max goes through it.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
+        <a class="post-row" href="https://www.instagram.com/max.lifecoach_dog/" target="_blank" rel="noopener"><span class="post-date">Dec 18</span><span><span class="post-title">Git Up crosses 50,000 views</span> <span class="post-desc">Max's dance collab with Ding hits the 50k milestone.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
+        <a class="post-row" href="https://www.instagram.com/reel/DhEpjOoPOEt/" target="_blank" rel="noopener"><span class="post-date">Dec 17</span><span><span class="post-title">Ceiling-Fan Outfit Change</span> <span class="post-desc">Four looks, one fan — main character energy.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
+        <a class="post-row" href="https://www.amazon.com/dp/B0HWDDY3MW" target="_blank" rel="noopener"><span class="post-date">Dec 16</span><span><span class="post-title">Live Life Max'd Out! coloring book</span> <span class="post-desc">Max's first coloring adventure is live on Amazon.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
+        <a class="post-row" href="https://www.instagram.com/max.lifecoach_dog/" target="_blank" rel="noopener"><span class="post-date">Dec 6</span><span><span class="post-title">Max Renovates Ep. 2 — Mountain Retreat</span> <span class="post-desc">A forgotten cliffside cabin, rebuilt better than the original.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
+        <a class="post-row" href="https://www.instagram.com/reel/Dgfim8PM-l0/" target="_blank" rel="noopener"><span class="post-date">Dec 3</span><span><span class="post-title">Max Renovates Ep. 1 — The Beach House</span> <span class="post-desc">Max buys a storm-ruined beach house and rebuilds it.</span></span><span class="post-arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 
-  <!-- NOVEMBER MADNESS — contest banner, directing visitors to the
-       standalone bracket page -->
-  <section class="block madness" id="november-madness" aria-labelledby="madness-title">
-    <div class="wrap">
-      <div class="madness-in">
-        <p class="madness-kicker">Max's Friends · Community tournament</p>
-        <h2 id="madness-title">Max's November Madness</h2>
-        <p class="madness-tagline">4 pets enter, 1 pet earns a feature!</p>
-        <p class="madness-desc">Max's Friends is back with a tournament! Followers enter their pets — dogs, cats, sheep, birds, any pet — and the community votes in head-to-head polls. The champion earns a special video feature.</p>
-        <a class="btn btn-gold" href="/november-madness/">See the Bracket →</a>
-        <p class="madness-dates">Entries closed Sunday, Nov 22 · Voting Nov 23–24 · Winner announced Nov 25</p>
-      </div>
-    </div>
-  </section>
 
   <!-- PROCESS -->
   <section class="block" id="process">
@@ -1585,7 +1552,7 @@
       <div id="ranked-body"></div>
     </div>
     <p class="meta" id="meta-line"></p>
-    <p class="meta">How it stays fresh: this section reads its numbers from <b>audience-data.json</b>, fetched live &mdash; updating that file refreshes the map, no page edits needed.</p>
+    <p class="meta">How it stays fresh: this section reads its shares from <b>audience-data.json</b>, fetched live &mdash; updating that file refreshes the map, no page edits needed.</p>
     <div class="loading" id="loading">Loading audience data&hellip;</div>
   </div>
 </section>
@@ -1694,7 +1661,7 @@
     });
     var markers = [];
     countries.forEach(function (c, i) {
-      var tip = '<b>' + c.name + '</b><br>' + prefix + fmt(c.count) + ' &middot; ' + c.share.toFixed(1) + '%';
+      var tip = '<b>' + c.name + '</b><br>' + c.share.toFixed(1) + '%';
       var r = radiusFor(c.share);
       var dir = dirFor[i] || LABEL_DIR[c.name] || 'top';
       var clearance = clustered[i] ? 14 : 4;
@@ -1716,48 +1683,6 @@
     });
   }
 
-  function comparisonFor(srcId, asOf) {
-    // Snapshot nearest 28 days before the current data date, if one exists.
-    // Still in the first month of tracking (oldest snapshot < 28 days old):
-    // 28 days ago both sources were at zero, so the baseline is all zeros
-    // and every row shows as growth. After day 28 the real snapshot is used.
-    if (!history || !history.snapshots || !history.snapshots.length) return null;
-    var target = Date.parse(asOf) - 28 * 86400000;
-    var best = null, bestDiff = Infinity;
-    history.snapshots.forEach(function (snap) {
-      var d = Math.abs(Date.parse(snap.date) - target);
-      if (d < bestDiff) { bestDiff = d; best = snap; }
-    });
-    if (best && bestDiff <= 4 * 86400000 && best[srcId]) {
-      var byCode = {};
-      (best[srcId].countries || []).forEach(function (c) { byCode[c.code] = c.count; });
-      return { date: best.date, zero: false, byCode: byCode,
-               rest: best[srcId].restOfWorld ? best[srcId].restOfWorld.count : 0,
-               total: best[srcId].total };
-    }
-    var oldest = Date.parse(history.snapshots[0].date);
-    if (Date.parse(asOf) - oldest < 28 * 86400000) {
-      return { date: null, zero: true, byCode: {}, rest: 0, total: 0 };
-    }
-    return null;
-  }
-
-  function changeCells(cur, old, prefix) {
-    // old === null: no comparison snapshot yet. old === undefined: country is new since then.
-    if (old === null) return '<td class="num">&mdash;</td><td class="num">&mdash;</td>';
-    if (old === undefined) {
-      return '<td class="num up">+' + prefix + fmt(cur) + '</td><td class="num up">new</td>';
-    }
-    var diff = cur - old;
-    var cls = diff > 0 ? ' up' : diff < 0 ? ' down' : '';
-    var chg = diff === 0 ? '0' : (diff > 0 ? '+' : '&minus;') + prefix + fmt(Math.abs(diff));
-    var pct;
-    if (old === 0) pct = diff > 0 ? 'new' : '&mdash;';
-    else if (diff === 0) pct = '0.0%';
-    else pct = (diff > 0 ? '+' : '&minus;') + Math.abs(100 * diff / old).toFixed(1) + '%';
-    return '<td class="num' + cls + '">' + chg + '</td><td class="num' + cls + '">' + pct + '</td>';
-  }
-
   function fmtDate(iso) {
     return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
   }
@@ -1765,38 +1690,19 @@
   function renderTable(srcId, s, unitLabel, exact) {
     var body = document.getElementById('ranked-body');
     if (!s.countries.length) { body.innerHTML = ''; return; }
-    var prefix = exact ? '' : '~';
-    var comp = comparisonFor(srcId, s.asOf || data.asOf);
     var maxShare = Math.max.apply(null, s.countries.map(function (c) { return c.share; }));
     var rows = s.countries.map(function (c, i) {
       return '<tr><td class="rank">' + (i + 1) + '</td><td class="country">' + c.name + '</td>' +
         '<td class="bar-col"><div class="bar"><div style="width:' + Math.round(100 * c.share / maxShare) + '%"></div></div></td>' +
-        '<td class="num">' + prefix + fmt(c.count) + '</td><td class="num">' + c.share.toFixed(1) + '%</td>' +
-        changeCells(c.count, comp ? comp.byCode[c.code] : null, prefix) + '</tr>';
+        '<td class="num">' + c.share.toFixed(1) + '%</td></tr>';
     }).join('');
     if (s.restOfWorld && s.restOfWorld.count > 0) {
       rows += '<tr class="rest"><td class="rank">&mdash;</td><td>Rest of world</td>' +
         '<td class="bar-col"><div class="bar"><div style="width:' + Math.round(100 * s.restOfWorld.share / maxShare) + '%"></div></div></td>' +
-        '<td class="num">' + prefix + fmt(s.restOfWorld.count) + '</td><td class="num">' + s.restOfWorld.share.toFixed(1) + '%</td>' +
-        changeCells(s.restOfWorld.count, comp ? comp.rest : null, prefix) + '</tr>';
+        '<td class="num">' + s.restOfWorld.share.toFixed(1) + '%</td></tr>';
     }
-    rows += '<tr class="total"><td class="rank"></td><td>Total</td><td class="bar-col"></td>' +
-      '<td class="num">' + prefix + fmt(s.total) + '</td><td class="num">100.0%</td>' +
-      changeCells(s.total, comp ? comp.total : null, prefix) + '</tr>';
-    var note;
-    if (comp && !comp.zero) {
-      note = 'Change vs ' + fmtDate(comp.date) + ' (28 days ago).';
-    } else if (comp && comp.zero) {
-      var first = new Date(history.snapshots[0].date + 'T12:00:00').getTime() + 28 * 86400000;
-      note = 'Change vs 28 days ago — previous month was zero across the board, so all change shows as growth. First true comparison ' + fmtDate(new Date(first).toISOString().slice(0, 10)) + '.';
-    } else if (history && history.snapshots && history.snapshots.length) {
-      note = 'Change vs 28 days ago — no snapshot near that date.';
-    } else {
-      note = 'Change vs 28 days ago — comparisons appear once a month of history is saved.';
-    }
-    body.innerHTML = '<table><thead><tr><th>#</th><th>Country</th><th class="bar-col">Share</th><th class="num">' +
-      unitLabel + '</th><th class="num">% of total</th><th class="num">Change</th><th class="num">% change</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="compare-note">' + note + '</p>';
+    rows += '<tr class="total"><td class="rank"></td><td>Total</td><td class="bar-col"></td><td class="num">100.0%</td></tr>';
+    body.innerHTML = '<table><thead><tr><th>#</th><th>Country</th><th class="bar-col">Share</th><th class="num">% of total</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function setFilter(id) {
@@ -1813,8 +1719,8 @@
     document.getElementById('ranked-title').textContent = 'Top countries \u2014 ' + display;
     if (s.status === 'live' && s.countries && s.countries.length) {
       document.getElementById('view-note').textContent = id === 'ga4'
-        ? 'Website visits by country. Exact counts from Google Analytics, last 28 days.'
-        : 'Instagram followers by country. Counts are rounded estimates (share \u00d7 follower total).';
+        ? 'Website audience by country — share of visits, last 28 days.'
+        : 'Instagram followers by country — share of total followers.';
       document.getElementById('ranked-sub').textContent = s.window || '';
       overlay.classList.remove('show');
       ranked.style.display = '';
@@ -1852,7 +1758,7 @@
       return s.label + ' data as of ' + (s.asOf || data.asOf);
     });
     document.getElementById('meta-line').innerHTML = '<b>Data as of ' + data.asOf + '.</b> ' +
-      parts.join(' &middot; ') + ' &middot; Counts are rounded estimates (share \u00d7 total).';
+      parts.join(' &middot; ') + ' &middot; Shares only.';
   }
 
   function fail(msg) {
@@ -2073,7 +1979,8 @@
     window.addEventListener('touchmove', moved, { passive: true, once: true });
     window.addEventListener('keydown', moved, { once: true });
     function toTop() {
-      if (userMoved || window.location.hash) return;
+      if (userMoved) return;
+      if (window.location.hash && !window.__glForceTop) return;
       if (window.scrollY > 0) {
         try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
         catch (e) { window.scrollTo(0, 0); }
@@ -2081,6 +1988,13 @@
     }
     window.addEventListener('load', toTop);
     window.addEventListener('pageshow', toTop);
+    /* iPhone Safari can restore the old position a beat AFTER load;
+       re-assert top briefly until the visitor scrolls for themselves. */
+    if (window.__glForceTop || !window.location.hash) {
+      [0, 60, 180, 450, 900].forEach(function (ms) {
+        setTimeout(toTop, ms);
+      });
+    }
   })();
 
   // Mobile nav
