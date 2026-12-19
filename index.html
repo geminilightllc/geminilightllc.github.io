@@ -152,7 +152,12 @@
     font-size:16.5px; line-height:1.6;
     -webkit-font-smoothing:antialiased;
   }
-  img{display:block; max-width:100%}
+  /* height:auto is load-bearing: the width/height attributes added for
+     layout stability must supply only the intrinsic ratio, never a fixed
+     pixel height. Without it, Safari stretched the hero emblem into a
+     tall oval on phones (John's screenshot, Dec 18, 2026). Specific
+     rules below still set explicit heights where a crop is intended. */
+  img{display:block; max-width:100%; height:auto}
   a{color:inherit}
   button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   .wrap{max-width:1180px; margin:0 auto; padding:0 22px}
@@ -285,7 +290,13 @@
     background:radial-gradient(circle, rgba(255,214,110,.5) 0%, rgba(242,188,60,.16) 45%, transparent 70%);
   }
   .screen-logo{
-    position:absolute; left:53.7%; top:39.6%; width:19.5%; aspect-ratio:1;
+    /* Size by HEIGHT, not width: the desk world is always 16:9, so a
+       diameter of 19.5% of its width is exactly 34.67% of its height.
+       Height-percentage + aspect-ratio keeps the emblem a true circle
+       at any viewport shape, independent of the img width/height
+       attributes (see the img height:auto note above). */
+    position:absolute; left:53.7%; top:39.6%; height:34.67%; width:auto;
+    max-width:none; aspect-ratio:1;
     transform:translate(-50%,-50%); border-radius:50%; object-fit:cover;
     box-shadow:0 0 34px rgba(242,188,60,.55), 0 0 0 1px rgba(255,255,255,.25);
   }
