@@ -716,6 +716,147 @@
           "share": 0.3
         }
       }
+    },
+    {
+      "date": "2026-12-21",
+      "instagram": {
+        "total": 1297,
+        "countries": [
+          {
+            "code": "US",
+            "count": 480,
+            "share": 37.2
+          },
+          {
+            "code": "BR",
+            "count": 105,
+            "share": 8.2
+          },
+          {
+            "code": "GB",
+            "count": 100,
+            "share": 7.9
+          },
+          {
+            "code": "IN",
+            "count": 75,
+            "share": 5.8
+          },
+          {
+            "code": "CA",
+            "count": 45,
+            "share": 3.5
+          }
+        ],
+        "restOfWorld": {
+          "count": 490,
+          "share": 37.4
+        }
+      },
+      "ga4": {
+        "total": 315,
+        "countries": [
+          {
+            "code": "US",
+            "count": 215,
+            "share": 68.3
+          },
+          {
+            "code": "NL",
+            "count": 33,
+            "share": 10.5
+          },
+          {
+            "code": "CZ",
+            "count": 24,
+            "share": 7.6
+          },
+          {
+            "code": "DE",
+            "count": 6,
+            "share": 1.9
+          },
+          {
+            "code": "SC",
+            "count": 5,
+            "share": 1.6
+          },
+          {
+            "code": "IE",
+            "count": 4,
+            "share": 1.3
+          },
+          {
+            "code": "GB",
+            "count": 4,
+            "share": 1.3
+          },
+          {
+            "code": "EE",
+            "count": 3,
+            "share": 1.0
+          },
+          {
+            "code": "FR",
+            "count": 3,
+            "share": 1.0
+          },
+          {
+            "code": "SE",
+            "count": 3,
+            "share": 1.0
+          },
+          {
+            "code": "TH",
+            "count": 3,
+            "share": 1.0
+          },
+          {
+            "code": "IN",
+            "count": 2,
+            "share": 0.6
+          },
+          {
+            "code": "LT",
+            "count": 2,
+            "share": 0.6
+          },
+          {
+            "code": "PT",
+            "count": 2,
+            "share": 0.6
+          },
+          {
+            "code": "CN",
+            "count": 1,
+            "share": 0.3
+          },
+          {
+            "code": "IR",
+            "count": 1,
+            "share": 0.3
+          },
+          {
+            "code": "IT",
+            "count": 1,
+            "share": 0.3
+          },
+          {
+            "code": "RO",
+            "count": 1,
+            "share": 0.3
+          },
+          {
+            "code": "ES",
+            "count": 1,
+            "share": 0.3
+          }
+        ],
+        "restOfWorld": {
+          "count": 1,
+          "share": 0.3
+        }
+      }
     }
   ]
 }
